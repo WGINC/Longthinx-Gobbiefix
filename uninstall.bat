@@ -52,6 +52,13 @@ if not errorlevel 1 goto work
 if defined ELEV goto cannotwrite
 goto elevate
 :work
+rem (8 Dec) the names to delete come from the files folder beside this script: if it is not there, pushd fails and the
+rem loop would list the current folder (the game's, when run from there) and delete every .dll, .exe and .txt in it
+if not exist "%SRC%\VERSION.txt" (
+  echo  Gobbie's files folder is not beside this script: "%SRC%". Nothing taken away.
+  if not defined NOPAUSE pause
+  exit /b 1
+)
 pushd "%SRC%"
 for %%f in (*.dll *.exe *.txt) do if exist "%DST%\%%f" del /q "%DST%\%%f"
 popd

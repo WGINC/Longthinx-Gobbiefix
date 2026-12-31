@@ -178,13 +178,34 @@ gobbiefix.ini say. "off" take it away.
 
 In the PlayOnlineViewer folder: `d3d8on11.log` (last start's is `d3d8on11_prev.log`; a crash is scribbled there with
 where it happened) and `xikit.log`. Something wrong? Turn debug on, play until it happen, and send gobbie those two.
+If the game crash, the kit also scribble a report in the `crash` folder there (`xikit_crash_<time>_<pid>.txt`, a
+`.dmp` beside it, and `last_crash.txt`): send gobbie those too. Game no start with mods? Make an empty file
+`xikit_safe_mode_once.txt` in the gamefolder: the next start load no mod (the file is taken away after), so you can
+see if a mod is the trouble. `xikit_safe_mode.txt` do the same every start until you delete it.
 
 ## What gobbie know, and no know
 
 *Pshhh...*
+- **Known limits** (what gobbie know is not done or not understood, from gobbie's own notes):
+  - **Windowed only.** The renderer draw in a window. If the game ask for full screen, gobbie's renderer still draw it
+    windowed (`d3d8on11.log` say "full screen asked: windowed"; gobbie's d3d8on11 README, "Known gaps").
+  - **Lost device, picture stop.** A few times (a tester's i7-12700F on Direct3D 12 with ReShade, after 173,659 and
+    333,087 frames, DXGI "device hung"; the owner's on Direct3D 11 on 21 Nov, reason 0x887A0020) the graphics device was
+    lost: the picture stops, while sound and keys go on. What the card hung on is not known, and gobbie no build a new
+    device after a lost one (on Direct3D 12 `d3d8on11.log` say "Nothing more is drawn"), so the way out is to close the
+    game and start it again. V0.8.2 refuse a texture bigger than Direct3D 11 and 12 allow (16,384 a side), as Wine's does,
+    because Windower's addons may ask for one; whether that stop the freezes is not confirmed.
+  - **ReShade's `dxgi.dll` with Direct3D 12.** On the owner's Mac with Parallels, Direct3D 12 lost its device at the start,
+    so the game ran on Direct3D 11 (see V0.7.2 below). Not found out why.
+  - **An error at exit beside Windower.** Every start with Windower ended with an exception (in Windower's `Hook.dll`, then
+    `Config.dll`). Whether gobbiefix has a part in it is not known; the run with Windower and without is still to do.
 - On a Mac with Parallels, gobbie measured with a slowmotion phone that some frames Windows show never reach the Mac's
   screen (lost after Windows hand them over). That is outside the game: gobbie cannot fixit from inside. Setting the
   Mac's screen to a fixed 60 Hz instead of ProMotion no fixit either.
+- V0.8.3: if a mod crash inside a place it hooked, the kit now catch it, turn that one mod off, and the game go on
+  (the log say which mod). A crash report and safe mode (see Logs). A map for gamebuild 6B113B4B. The maps no longer
+  list the game's network and packet code (no mod of gobbie's use it). Tested on gobbie's own machine only, not yet in
+  the game.
 - V0.7.2/V0.7.3: the game have its own zoneshaders, used only when its setting 0017 is on (registry). Gobbie's renderer
   no can draw them yet, so with 0017 on the world went invisible and only people showed. Now speedfix keep 0017 off
   while gobbie's renderer run (`game_shaders=0` in speedfix.ini; **1** = the game's own setting, world gone again).
